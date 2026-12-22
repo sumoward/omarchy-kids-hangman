@@ -56,3 +56,11 @@ MIT — see [LICENSE](LICENSE).
 - Repository: https://github.com/sumoward/omarchy-kids-hangman
 - Wiki: https://github.com/sumoward/omarchy-kids-hangman/wiki
 - Pages: https://sumoward.github.io/omarchy-kids-hangman/
+
+
+## Install and remove
+
+```sh
+omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --enable
+omarchy plugin remove io.github.sumoward.kids-hangman
+```
