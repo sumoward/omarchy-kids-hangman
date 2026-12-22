@@ -11,12 +11,12 @@ Built for Senior Infants to 1st Class (about age 5–7): big tappable letters, s
 
 ## Features
 
-- **Six subjects**: 🦁 Animals, 🦕 Dinosaurs, 🚀 Space, 🍎 Food, ⚽ Sports, 🎨 Colours & Shapes — 124 words in total, each with its own hint.
+- **Six subjects + All Mix**: 🦁 Animals, 🦕 Dinosaurs, 🚀 Space, 🍎 Food, ⚽ Sports, 🎨 Colours & Shapes, plus 🌈 All Mix — 170 words in total, each with its own hint.
 - **Two levels**: 🌱 Easy (short words for Senior Infants) and 🚀 Harder (longer words for 1st Class and up).
-- **Picture builds out**: 8 wrong guesses draw the scene piece by piece (base, post, beam, rope, head, body, arms, legs).
-- **Big A–Z keyboard** for tapping, plus physical keyboard typing. Correct letters turn teal; wrong ones fade with a ✕.
-- **Score and streak** (⭐ / 🔥) with a best-streak counter for the session.
-- **Hint button** and **New word / Play again** button; words don't repeat back to back.
+- **Picture builds out**: 8 wrong guesses draw the scene piece by piece (base, post, beam, rope, head, body, arms, legs), scaling cleanly on HiDPI displays, with stars and confetti when you win!
+- **Big A–Z keyboard** for tapping, plus physical keyboard typing. Correct letters turn teal; wrong letters stay readable with a faded strikethrough so kids can see what they tried.
+- **Score, streak, and best streak** (⭐ / 🔥 / 🏆) displayed right in the header.
+- **Persistent Hint banner**, two free **🔤 Show letter** reveals per word, visual **♥ / ♡ hearts**, and **New word / Play again**; words don't repeat back to back.
 - Financial Times look — salmon paper, ink, claret/teal, serif display — kept kid-friendly.
 
 ## Install
