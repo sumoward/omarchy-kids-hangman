@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kids Hangman — Omarchy Plugin</title>
-<meta name="description" content="A friendly hangman game for young kids as an Omarchy Quattro shell plugin: six subjects plus All Mix, 170 words, persistent hints, free letter reveals, pure QML.">
+<meta name="description" content="A friendly hangman game for young kids as an Omarchy Quattro shell plugin: six subjects plus All Mix, 170 word-and-clue entries (166 distinct words), persistent hints, free letter reveals, pure QML.">
 <style>
   body { margin: 0; padding: 32px 20px; background: #fff1e5; color: #33302e;
          font-family: Georgia, "Times New Roman", serif; line-height: 1.6; }
@@ -30,22 +30,21 @@
     <h1>🎈 Kids Hangman</h1>
     <p>A friendly hangman game for young kids (Senior Infants to 1st Class,
        about age 5–7) as an Omarchy Quattro shell plugin. Six subjects plus
-       <strong>🌈 All Mix</strong> — 170 words with persistent hints, two free
+       <strong>🌈 All Mix</strong> — 170 word-and-clue entries (166 distinct words), persistent hints, two free
        letter reveals per word, Easy and Harder levels, and a cheerful picture
        that builds piece by piece. Pure QML, fully offline.</p>
   </div>
 
   <div class="links">
     <a href="https://github.com/sumoward/omarchy-kids-hangman">GitHub Repository</a>
-    <a class="secondary" href="https://github.com/sumoward/omarchy-kids-hangman/wiki">Wiki</a>
+    <a class="secondary" href="https://github.com/sumoward/omarchy-kids-hangman/blob/master/docs/wiki-Home.md">Game guide</a>
   </div>
 
   <img class="preview" src="../preview.svg" alt="Kids Hangman preview showing Animals subject, word blanks, cheerful gallows scene, and tappable A-Z keyboard">
 
   <h2>Install on Omarchy</h2>
-  <pre><code>omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --enable
-omarchy bar put io.github.sumoward.kids-hangman --section center
-omarchy restart shell</code></pre>
+  <p>Omarchy plugins run unsandboxed as the current user. Review the source and install only plugins you trust.</p>
+  <pre><code>omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --section center</code></pre>
 
   <p>MIT licensed · Zero network calls · Zero tracking.</p>
 </main>

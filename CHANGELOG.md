@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+- Prevent accidental round resets when reselecting the active subject or level,
+  fall back to valid starting settings, and avoid immediate repeats whenever another word is available.
+- Add panel scrolling and keyboard shortcuts for hints, letter reveals, subject
+  and level selection. Keep wrong guesses legible and fix the Canvas hill and shoes.
+- Test the shared game logic in CI and pin GitHub Actions dependencies.
+- Clarify installation, private security reporting, and the vocabulary count:
+  170 word-and-clue entries (166 distinct words).
+
 ## 0.2.0 — 2026-12-22
 
 ### Fixed

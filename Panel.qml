@@ -5,6 +5,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Words.js" as Words
+import "GameLogic.js" as GameLogic
 
 Panel {
     id: root
@@ -25,23 +26,23 @@ Panel {
     property var anchorItem: null
     property var hostWidget: null
 
-    // Game state
-    property string subjectId: "animals"
-    property string level: "easy"          // "easy" | "harder"
-    property string word: ""
-    property string hintText: ""
-    property bool hintShown: false
-    property int helpsLeft: 2              // free "Show a letter" reveals per word
-    property string guessed: ""            // letters tried, e.g. "AEIOU"
-    property int wrong: 0
-    readonly property int maxWrong: 8
-    property string gameState: "playing"   // "playing" | "won" | "lost"
-    property string message: ""
-    property int score: 0
-    property int streak: 0
-    property int bestStreak: 0
-    property string lastWord: ""
+    readonly property var subjects: Words.allPickerSubjects()
+    property var game: GameLogic.initialState(GameLogic.normalizeSettings(null, root.subjects))
     property bool started: false
+
+    readonly property string subjectId: game.subjectId
+    readonly property string level: game.level
+    readonly property string word: game.word
+    readonly property string hintText: game.hintText
+    readonly property bool hintShown: game.hintShown
+    readonly property int helpsLeft: game.helpsLeft
+    readonly property int wrong: game.wrong
+    readonly property int maxWrong: game.maxWrong
+    readonly property string gameState: game.gameState
+    readonly property string message: game.message
+    readonly property int score: game.score
+    readonly property int streak: game.streak
+    readonly property int bestStreak: game.bestStreak
 
     readonly property var subject: Words.subjectById(root.subjectId)
     readonly property string alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -53,10 +54,7 @@ Panel {
         Qt.callLater(function() { keyItem.forceActiveFocus() })
         if (!root.started) {
             root.started = true
-            if (root.settings) {
-                if (root.settings.level === "harder") root.level = "harder"
-                if (root.settings.subject) root.subjectId = String(root.settings.subject)
-            }
+            root.game = GameLogic.initialState(GameLogic.normalizeSettings(root.settings, root.subjects))
             root.newWord()
         }
     }
@@ -78,102 +76,45 @@ Panel {
     }
 
     function newWord() {
-        var list = Words.wordsFor(root.subjectId, root.level)
-        var pick = list[Math.floor(Math.random() * list.length)]
-        var guard = 0
-        while (list.length > 1 && pick[0] === root.lastWord && guard < 12) {
-            pick = list[Math.floor(Math.random() * list.length)]
-            guard++
-        }
-        root.word = pick[0]
-        root.hintText = pick[1]
-        root.lastWord = pick[0]
-        root.guessed = ""
-        root.wrong = 0
-        root.hintShown = false
-        root.helpsLeft = 2
-        root.gameState = "playing"
-        root.message = "Tap or type a letter!"
-        gallows.requestPaint()
+        root.applyRound(GameLogic.newRound(root.game, Words.wordsFor(root.subjectId, root.level), Math.random))
+    }
+
+    function setSelection(subject, level) {
+        var settings = GameLogic.normalizeSettings({ subject: subject, level: level }, root.subjects)
+        root.applyRound(GameLogic.changeSelection(root.game, settings, Words.wordsFor, Math.random))
+    }
+
+    function applyRound(next) {
+        if (next === root.game) return
+        root.updateGame(next)
         Qt.callLater(function() { keyItem.forceActiveFocus() })
     }
 
-    function setSubject(id) {
-        root.subjectId = id
-        root.newWord()
-    }
-
-    function setLevel(next) {
-        root.level = next
-        root.newWord()
+    function updateGame(next) {
+        if (next === root.game) return
+        var repaint = next.wrong !== root.game.wrong
+        root.game = next
+        if (repaint) gallows.requestPaint()
     }
 
     function isGuessed(letter) {
-        return root.guessed.indexOf(letter) !== -1
+        return GameLogic.isGuessed(root.game, letter)
     }
 
     function isCorrect(letter) {
-        return root.word.indexOf(letter) !== -1
-    }
-
-    function allRevealed() {
-        for (var i = 0; i < root.word.length; i++) {
-            if (!root.isGuessed(root.word.charAt(i))) return false
-        }
-        return root.word.length > 0
+        return GameLogic.isCorrect(root.game, letter)
     }
 
     function guess(letter) {
-        if (root.gameState !== "playing") return
-        letter = String(letter).toUpperCase()
-        if (letter.length !== 1 || root.alphabet.indexOf(letter) === -1) return
-        if (root.isGuessed(letter)) return
-        root.guessed += letter
-        if (root.isCorrect(letter)) {
-            if (root.allRevealed()) {
-                root.gameState = "won"
-                root.streak += 1
-                if (root.streak > root.bestStreak) root.bestStreak = root.streak
-                var pts = 10 + (root.maxWrong - root.wrong) * 3 + (root.hintShown ? 0 : 5)
-                root.score += pts
-                root.message = "🎉 Brilliant! The word is " + root.word + " (+" + pts + " ⭐)"
-                gallows.requestPaint()
-            } else {
-                root.message = "Yes! There is a " + letter + "!"
-            }
-        } else {
-            root.wrong += 1
-            gallows.requestPaint()
-            if (root.wrong >= root.maxWrong) {
-                root.gameState = "lost"
-                root.streak = 0
-                root.message = "Good try! The word was " + root.word + ". Play another!"
-                gallows.requestPaint()
-            } else {
-                root.message = "No " + letter + " — try another letter!"
-            }
-        }
+        root.updateGame(GameLogic.guess(root.game, letter))
     }
 
     function showHint() {
-        if (root.gameState !== "playing" || root.hintShown) return
-        root.hintShown = true
+        root.updateGame(GameLogic.showHint(root.game))
     }
 
     function revealOneLetter() {
-        if (root.gameState !== "playing" || root.helpsLeft <= 0) return
-        var hidden = []
-        for (var i = 0; i < root.word.length; i++) {
-            var c = root.word.charAt(i)
-            if (!root.isGuessed(c) && hidden.indexOf(c) === -1) hidden.push(c)
-        }
-        if (hidden.length === 0) return
-        var chosen = hidden[Math.floor(Math.random() * hidden.length)]
-        root.helpsLeft -= 1
-        root.guess(chosen)
-        if (root.gameState === "playing") {
-            root.message = "🔤 Here's a free letter: " + chosen + "!"
-        }
+        root.updateGame(GameLogic.revealOneLetter(root.game, Math.random))
     }
 
     KeyboardPanel {
@@ -211,16 +152,26 @@ Panel {
                         return
                     }
                     if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
-                    var text = event.text ? String(event.text).toUpperCase() : ""
-                    if (text.length === 1 && root.alphabet.indexOf(text) !== -1) {
+                    var text = event.text
+                    if (/^[A-Za-z]$/.test(text)) {
                         root.guess(text)
-                        event.accepted = true
+                    } else if (text === "?") {
+                        root.showHint()
+                    } else if (text === "/") {
+                        root.revealOneLetter()
+                    } else if (/^[1-7]$/.test(text)) {
+                        root.setSelection(root.subjects[Number(text) - 1].id, root.level)
+                    } else if (text === "[" || text === "]") {
+                        root.setSelection(root.subjectId, text === "[" ? "easy" : "harder")
+                    } else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
+                        viewport.scrollPage(event.key === Qt.Key_PageUp ? -1 : 1)
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                        if (root.gameState !== "playing") {
-                            root.newWord()
-                            event.accepted = true
-                        }
+                        if (root.gameState === "playing" && root.word) return
+                        root.newWord()
+                    } else {
+                        return
                     }
+                    event.accepted = true
                 }
             }
 
@@ -232,9 +183,25 @@ Panel {
                 z: -1
             }
 
+            Flickable {
+                id: viewport
+                anchors.fill: parent
+                clip: true
+                contentWidth: width
+                contentHeight: contentColumn.implicitHeight
+                flickableDirection: Flickable.VerticalFlick
+                boundsBehavior: Flickable.StopAtBounds
+
+                function scrollPage(direction) {
+                    contentY = Math.max(0, Math.min(contentY + direction * height,
+                                                    contentHeight - height))
+                }
+            }
+
             Column {
                 id: contentColumn
-                width: parent.width
+                parent: viewport.contentItem
+                width: viewport.width
                 spacing: Style.space(10)
 
                 // Header
@@ -268,7 +235,7 @@ Panel {
                     spacing: Style.space(6)
 
                     Repeater {
-                        model: Words.allPickerSubjects()
+                        model: root.subjects
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool selected: root.subjectId === modelData.id
@@ -296,14 +263,14 @@ Panel {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.setSubject(modelData.id)
+                                onClicked: root.setSelection(modelData.id, root.level)
                             }
                         }
                     }
                 }
 
                 // Level picker
-                RowLayout {
+                Flow {
                     width: parent.width
                     spacing: Style.space(6)
 
@@ -339,21 +306,22 @@ Panel {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.setLevel(modelData.id)
+                                onClicked: root.setSelection(root.subjectId, modelData.id)
                             }
                         }
                     }
 
-                    Item { Layout.fillWidth: true }
                 }
 
                 // Picture + word
-                RowLayout {
+                GridLayout {
                     width: parent.width
-                    spacing: Style.space(14)
+                    columns: width >= Style.space(520) ? 2 : 1
+                    columnSpacing: Style.space(14)
+                    rowSpacing: Style.space(10)
 
                     Rectangle {
-                        Layout.preferredWidth: Style.space(250)
+                        Layout.preferredWidth: Math.min(Style.space(250), contentColumn.width)
                         Layout.preferredHeight: Style.space(240)
                         radius: Style.space(14)
                         color: "#dff0f4"
@@ -410,7 +378,7 @@ Panel {
                                 // Rolling grass hill
                                 ctx.fillStyle = "#7fb069"
                                 ctx.beginPath()
-                                ctx.ellipse(vw / 2, vh + 24, vw * 0.65, 50, 0, 0, Math.PI * 2)
+                                ctx.ellipse(vw / 2 - vw * 0.65, vh - 26, vw * 1.3, 100)
                                 ctx.fill()
 
                                 var wrong = root.wrong
@@ -533,8 +501,8 @@ Panel {
                                     ctx.stroke()
                                     ctx.fillStyle = ink
                                     ctx.beginPath()
-                                    ctx.ellipse(ropeX - 22, hipY + 38, 9, 4.5, 0, 0, Math.PI * 2)
-                                    ctx.ellipse(ropeX + 22, hipY + 38, 9, 4.5, 0, 0, Math.PI * 2)
+                                    ctx.ellipse(ropeX - 31, hipY + 33.5, 18, 9)
+                                    ctx.ellipse(ropeX + 13, hipY + 33.5, 18, 9)
                                     ctx.fill()
                                 }
 
@@ -757,7 +725,6 @@ Panel {
                             border.width: 2
                             border.color: good ? root.ftTeal
                                 : tried ? root.ftRule : root.ftTeal
-                            opacity: tried && !good ? 0.52 : 1
                             scale: keyArea.pressed && !tried && root.gameState === "playing" ? 0.92 : 1.0
                             Behavior on scale { NumberAnimation { duration: 75 } }
 
@@ -785,7 +752,9 @@ Panel {
 
                 PlainText {
                     width: parent.width
-                    text: "Tap a letter, or type on the keyboard. Enter/Space plays again. Esc closes."
+                    wrapMode: Text.WordWrap
+                    text: "A–Z: guess · ?: hint · /: show letter · 1–7: subject · [ / ]: level\n"
+                        + "Page Up/Down: scroll · Enter/Space: play again · Esc: close"
                     color: root.ftMuted
                     font.pixelSize: Style.space(13)
                 }

@@ -9,8 +9,12 @@ Thanks for your interest in contributing to **omarchy-kids-hangman**!
 3. Run the local verification checks before opening a pull request:
 
 ```bash
+node --test
 python3 -m json.tool manifest.json > /dev/null
 ```
+
+The Node tests cover round logic, word lists, and manifest wiring. For QML changes,
+also try the popup on Omarchy, including keyboard input and scrolling on a short display.
 
 Word-list changes go in `Words.js` as `[WORD, hint]` pairs; words must be
 uppercase A-Z only, age-appropriate, and not duplicated within a subject/level.
