@@ -11,37 +11,59 @@ Built for Senior Infants to 1st Class (about age 5–7): big tappable letters, s
 
 ## Features
 
-- **Six subjects + All Mix**: 🦁 Animals, 🦕 Dinosaurs, 🚀 Space, 🍎 Food, ⚽ Sports, 🎨 Colours & Shapes, plus 🌈 All Mix — 170 words in total, each with its own hint.
+- **Six subjects + All Mix**: 🦁 Animals, 🦕 Dinosaurs, 🚀 Space, 🍎 Food, ⚽ Sports, 🎨 Colours & Shapes, plus 🌈 All Mix — 170 word-and-clue entries (166 distinct words).
 - **Two levels**: 🌱 Easy (short words for Senior Infants) and 🚀 Harder (longer words for 1st Class and up).
 - **Picture builds out**: 8 wrong guesses draw the scene piece by piece (base, post, beam, rope, head, body, arms, legs), scaling cleanly on HiDPI displays, with stars and confetti when you win!
-- **Big A–Z keyboard** for tapping, plus physical keyboard typing. Correct letters turn teal; wrong letters stay readable with a faded strikethrough so kids can see what they tried.
+- **Big A–Z keyboard** for tapping, plus physical keyboard typing. Correct letters turn teal; wrong letters stay readable with a strikethrough so kids can see what they tried.
 - **Score, streak, and best streak** (⭐ / 🔥 / 🏆) displayed right in the header.
 - **Persistent Hint banner**, two free **🔤 Show letter** reveals per word, visual **♥ / ♡ hearts**, and **New word / Play again**; words don't repeat back to back.
 - Financial Times look — salmon paper, ink, claret/teal, serif display — kept kid-friendly.
 
-## Install
+## Install and remove
+
+Omarchy shell plugins run unsandboxed as the current user. Review the source and install only plugins you trust.
 
 ```bash
-omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --enable
-omarchy bar put io.github.sumoward.kids-hangman --section center
-omarchy restart shell
+omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --section center
 ```
 
-No build step: the plugin is plain QML and JavaScript.
+On current Omarchy Quattro, `--section center` enables the plugin and places it in the centre of the bar. To reposition an already-placed widget, use `omarchy bar move io.github.sumoward.kids-hangman --section center`. No build step is required.
+
+To remove it:
+
+```bash
+omarchy plugin remove io.github.sumoward.kids-hangman
+```
 
 ## Play
 
 - Click **🎈 Hangman** in the bar to open the game.
 - Pick a subject and a level, then tap letters or type them on the keyboard.
-- **💡 Hint** shows a clue for the word. **🔀 New word** starts a fresh word.
-- After a win or loss, **▶ Play again** (or Enter/Space) deals the next word. `Esc` closes the panel.
+- **💡 Hint** shows a clue, and **🔤 Show letter** reveals a letter (twice per round). **🔀 New word** starts a fresh word.
+- After a win or loss, **▶ Play again** deals the next word. If the popup is too short, scroll or swipe to reach all controls.
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `A`–`Z` | Guess a letter |
+| `?` / `/` | Show the hint / reveal a letter |
+| `1`–`7` | Animals, Dinosaurs, Space, Food, Sports, Colours & Shapes, All Mix, in that order |
+| `[` / `]` | Easy / Harder |
+| `Page Up` / `Page Down` | Scroll the popup |
+| `Enter` / `Space` | Play again after a win or loss |
+| `Esc` | Close the popup |
+
+`Tab` and `Shift+Tab` keep Omarchy’s panel-switching behavior.
 
 ## Settings
 
 | Key | Values | Default |
 | --- | --- | --- |
 | `level` | `easy`, `harder` | `easy` |
-| `subject` | `animals`, `dinosaurs`, `space`, `food`, `sports`, `colours` | `animals` |
+| `subject` | `animals`, `dinosaurs`, `space`, `food`, `sports`, `colours`, `mix` (All Mix) | `animals` |
+
+These settings apply when the game opens for the first time. You can switch subjects or levels while playing without changing your defaults.
 
 ## Adding words
 
@@ -54,13 +76,5 @@ MIT — see [LICENSE](LICENSE).
 ## Links
 
 - Repository: https://github.com/sumoward/omarchy-kids-hangman
-- Wiki: https://github.com/sumoward/omarchy-kids-hangman/wiki
-- Pages: https://sumoward.github.io/omarchy-kids-hangman/
-
-
-## Install and remove
-
-```sh
-omarchy plugin add https://github.com/sumoward/omarchy-kids-hangman.git --enable
-omarchy plugin remove io.github.sumoward.kids-hangman
-```
+- [Game guide](docs/wiki-Home.md)
+- [Accessibility and keyboard controls](ACCESSIBILITY.md)
