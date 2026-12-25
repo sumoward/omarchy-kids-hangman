@@ -153,8 +153,9 @@ Panel {
                     }
                     if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
                     var text = event.text
-                    if (/^[A-Za-z]$/.test(text)) {
-                        root.guess(text)
+                    var upper = text ? text.toUpperCase() : ""
+                    if (/^[A-Z]$/.test(upper)) {
+                        root.guess(upper)
                     } else if (text === "?") {
                         root.showHint()
                     } else if (text === "/") {
