@@ -16,7 +16,7 @@ Built for Senior Infants to 1st Class (about age 5–7): big tappable letters, s
 - **Picture builds out**: 8 wrong guesses draw the scene piece by piece (base, post, beam, rope, head, body, arms, legs), scaling cleanly on HiDPI displays, with stars and confetti when you win!
 - **Big A–Z keyboard** for tapping, plus physical keyboard typing. Correct letters turn teal; wrong letters stay readable with a strikethrough so kids can see what they tried.
 - **Score, streak, and best streak** (⭐ / 🔥 / 🏆) displayed right in the header.
-- **Persistent Hint banner**, two free **🔤 Show letter** reveals per word, visual **♥ / ♡ hearts**, and **New word / Play again**; words don't repeat back to back.
+- **Persistent Hint banner**, two free **🔤 Show letter** reveals per word, visual **♥ / ♡ hearts**, and **New word / Play again**. The game avoids repeating the previous word when another word is available.
 - Financial Times look — salmon paper, ink, claret/teal, serif display — kept kid-friendly.
 
 ## Install and remove
@@ -38,8 +38,8 @@ omarchy plugin remove io.github.sumoward.kids-hangman
 ## Play
 
 - Click **🎈 Hangman** in the bar to open the game.
-- Pick a subject and a level, then tap letters or type them on the keyboard.
-- **💡 Hint** shows a clue, and **🔤 Show letter** reveals a letter (twice per round). **🔀 New word** starts a fresh word.
+- Pick a subject and a level, then tap letters or type them on the keyboard. Switching subject or level starts a new round; reselecting the active subject or level keeps your current round.
+- **💡 Hint** shows a clue but forfeits the 5-point no-hint bonus for that round. **🔤 Show letter** reveals a letter (twice per round). **🔀 New word** starts a fresh word.
 - After a win or loss, **▶ Play again** deals the next word. If the popup is too short, scroll or swipe to reach all controls.
 
 ### Keyboard shortcuts
